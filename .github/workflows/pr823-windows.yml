@@ -16,7 +16,7 @@ jobs:
           git submodule update --init --recursive --depth 1
       - uses: Jimver/cuda-toolkit@v0.2.20
         with:
-          cuda: '12.4.1'
+          cuda: '12.6.3'
           method: 'network'
       - uses: ilammy/msvc-dev-cmd@v1
       - name: Build
@@ -26,7 +26,8 @@ jobs:
             -DCMAKE_BUILD_TYPE=Release \
             -DBMOE_BUILD_TESTS=OFF -DBMOE_BUILD_TOOLS=ON -DBMOE_BUILD_SERVER=ON \
             -DGGML_CUDA=ON -DGGML_VULKAN=OFF \
-            -DCMAKE_CUDA_ARCHITECTURES=61
+            -DCMAKE_CUDA_ARCHITECTURES=61 \
+            -DCMAKE_CUDA_FLAGS="-allow-unsupported-compiler"
           cmake --build build -j 2
       - name: Upload binaries
         uses: actions/upload-artifact@v4
