@@ -1,0 +1,33 @@
+name: pr823-windows
+on:
+  workflow_dispatch:
+jobs:
+  build:
+    runs-on: windows-latest
+    timeout-minutes: 180
+    steps:
+      - name: Checkout PR 823 head (0.53 line + effort)
+        uses: actions/checkout@v4
+        with:
+          repository: Helldez/BigMoeOnEdge
+          ref: 10d8f5b
+          submodules: recursive
+      - uses: Jimver/cuda-toolkit@v0.2.20
+        with:
+          cuda: '12.4.1'
+          method: 'network'
+      - name: Build
+        shell: bash
+        run: |
+          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 \
+            -DCMAKE_BUILD_TYPE=Release \
+            -DBMOE_BUILD_TESTS=OFF -DBMOE_BUILD_TOOLS=ON -DBMOE_BUILD_SERVER=ON \
+            -DGGML_CUDA=ON -DGGML_VULKAN=OFF \
+            -DCMAKE_CUDA_ARCHITECTURES=61
+          cmake --build build --config Release -j 2
+      - name: Upload binaries
+        uses: actions/upload-artifact@v4
+        with:
+          name: bmoe-pr823-windows
+          path: build/bin
+          if-no-files-found: error
