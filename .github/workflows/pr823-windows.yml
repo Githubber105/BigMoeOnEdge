@@ -14,24 +14,25 @@ jobs:
           git fetch --depth 1 origin feat/reasoning-effort
           git checkout FETCH_HEAD
           git submodule update --init --recursive --depth 1
-      - uses: Jimver/cuda-toolkit@v0.2.20
-        with:
-          cuda: '12.6.3'
-          method: 'network'
+      - name: Install Vulkan SDK
+        shell: pwsh
+        run: |
+          choco install vulkan-sdk -y --no-progress
+          $sdk = (Get-ChildItem C:\VulkanSDK -Directory | Sort-Object Name -Descending | Select-Object -First 1).FullName
+          "VULKAN_SDK=$sdk" | Out-File -Append $env:GITHUB_ENV
+          Write-Host "Vulkan SDK: $sdk"
       - uses: ilammy/msvc-dev-cmd@v1
-      - name: Build
+      - name: Build (Vulkan)
         shell: bash
         run: |
           cmake -S src -B build -G Ninja \
             -DCMAKE_BUILD_TYPE=Release \
             -DBMOE_BUILD_TESTS=OFF -DBMOE_BUILD_TOOLS=ON -DBMOE_BUILD_SERVER=ON \
-            -DGGML_CUDA=ON -DGGML_VULKAN=OFF \
-            -DCMAKE_CUDA_ARCHITECTURES=61 \
-            -DCMAKE_CUDA_FLAGS="-allow-unsupported-compiler"
+            -DGGML_VULKAN=ON -DGGML_CUDA=OFF
           cmake --build build -j 2
       - name: Upload binaries
         uses: actions/upload-artifact@v4
         with:
-          name: bmoe-pr823-windows
+          name: bmoe-pr823-windows-vulkan
           path: build/bin
           if-no-files-found: error
