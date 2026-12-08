@@ -5,7 +5,7 @@ env:
   NVCC_PREPEND_FLAGS: "-allow-unsupported-compiler"
 jobs:
   build:
-    runs-on: windows-latest
+    runs-on: windows-2022
     timeout-minutes: 180
     steps:
       - name: Checkout source (manual clone, fork-safe)
@@ -18,7 +18,7 @@ jobs:
           git submodule update --init --recursive --depth 1
       - uses: Jimver/cuda-toolkit@v0.2.20
         with:
-          cuda: '12.9.0'
+          cuda: '12.4.1'
           method: 'network'
       - uses: ilammy/msvc-dev-cmd@v1
       - name: Build (CUDA)
