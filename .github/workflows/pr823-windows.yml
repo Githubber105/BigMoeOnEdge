@@ -6,12 +6,14 @@ jobs:
     runs-on: windows-latest
     timeout-minutes: 180
     steps:
-      - name: Checkout PR 823 head (0.53 line + effort)
-        uses: actions/checkout@v4
-        with:
-          repository: Helldez/BigMoeOnEdge
-          ref: 10d8f5b
-          submodules: recursive
+      - name: Checkout source (manual clone, fork-safe)
+        shell: bash
+        run: |
+          git clone --depth 1 https://github.com/Helldez/BigMoeOnEdge.git src
+          cd src
+          git fetch --depth 1 origin feat/reasoning-effort
+          git checkout FETCH_HEAD
+          git submodule update --init --recursive --depth 1
       - uses: Jimver/cuda-toolkit@v0.2.20
         with:
           cuda: '12.4.1'
@@ -19,7 +21,7 @@ jobs:
       - name: Build
         shell: bash
         run: |
-          cmake -S . -B build -G "Visual Studio 17 2022" -A x64 \
+          cmake -S src -B build -G "Visual Studio 17 2022" -A x64 \
             -DCMAKE_BUILD_TYPE=Release \
             -DBMOE_BUILD_TESTS=OFF -DBMOE_BUILD_TOOLS=ON -DBMOE_BUILD_SERVER=ON \
             -DGGML_CUDA=ON -DGGML_VULKAN=OFF \
